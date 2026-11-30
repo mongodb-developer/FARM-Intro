@@ -95,7 +95,14 @@ Click **Open in GitHub Codespaces** above — MongoDB Atlas Local starts automat
 | PUT    | `/task/{id}` | Update a task        |
 | DELETE | `/task/{id}` | Delete a task        |
 
-Full interactive docs: `http://localhost:8000/docs`
+Full interactive docs: `http://localhost:8000/docs`; OpenAPI schema:
+`http://localhost:8000/openapi.json`. The Swagger UI documents request fields,
+examples, responses, and errors for each endpoint. Tasks use `_id`, `name`, and
+`completed`; the list endpoint returns at most 100 tasks without a guaranteed order.
+
+**Known issue:** deleting an existing task currently removes it but may return
+`500` instead of the intended empty `204` response. Check whether the task still
+exists before retrying. This issue is also documented in Swagger.
 
 ## Project Structure
 
@@ -122,6 +129,10 @@ FARM-Intro/
 ```bash
 # Runtime (no MongoDB needed)
 python tests/test_runtime.py
+
+# OpenAPI and HTTP behavior (no MongoDB needed; install pytest and httpx2)
+pip install pytest httpx2
+pytest tests/test_api_docs.py -v
 
 # Integration (requires MongoDB)
 MONGODB_URI="mongodb://localhost:27017/" pytest tests/test_integration.py -v
@@ -150,4 +161,3 @@ CI runs both test suites on every push using a `mongo:latest` service container 
 | `ModuleNotFoundError: pydantic_settings` | Run `pip install -r requirements.txt` (needs `pydantic-settings`) |
 | React `npm start` fails on Node 18 | Use Node 22: `nvm use 22` |
 | Frontend shows empty timeline | Backend not running or CORS issue; confirm `http://localhost:8000/task/` returns JSON |
-
