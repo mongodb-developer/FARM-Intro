@@ -19,7 +19,16 @@ async def lifespan(app: FastAPI):
     app.mongodb_client.close()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="FARM Intro Task API",
+    description=(
+        "API for creating, retrieving, updating, and deleting tasks. "
+        "Interactive documentation is available at /docs and the OpenAPI schema at /openapi.json."
+    ),
+    version="1.0.0",
+    openapi_tags=[{"name": "tasks", "description": "Task management operations."}],
+    lifespan=lifespan,
+)
 
 app.include_router(todo_router, tags=["tasks"], prefix="/task")
 
