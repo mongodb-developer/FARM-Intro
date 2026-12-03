@@ -10,24 +10,24 @@ router = APIRouter()
 
 TASK_EXAMPLE = {
     "_id": "9e46475a-2ea8-4fdc-a97f-bfd57e9df932",
-    "name": "Comprar alimentos",
+    "name": "Buy groceries",
     "completed": False,
 }
 TASK_SCHEMA = {
     "type": "object",
     "required": ["_id", "name", "completed"],
     "properties": {
-        "_id": {"type": "string", "description": "Identificador da tarefa."},
-        "name": {"type": "string", "description": "Nome da tarefa."},
-        "completed": {"type": "boolean", "description": "Estado de conclusão."},
+        "_id": {"type": "string", "description": "Task identifier."},
+        "name": {"type": "string", "description": "Task name."},
+        "completed": {"type": "boolean", "description": "Completion status."},
     },
 }
 TASK_RESPONSE = {
-    "description": "Tarefa retornada, incluindo seu identificador.",
+    "description": "Task returned, including its identifier.",
     "content": {"application/json": {"schema": TASK_SCHEMA, "example": TASK_EXAMPLE}},
 }
 NOT_FOUND_RESPONSE = {
-    "description": "Nenhuma tarefa foi encontrada com o identificador informado.",
+    "description": "No task was found with the provided identifier.",
     "content": {
         "application/json": {
             "schema": {
@@ -35,7 +35,7 @@ NOT_FOUND_RESPONSE = {
                 "required": ["detail"],
                 "properties": {"detail": {"type": "string"}},
             },
-            "example": {"detail": "Task id-inexistente not found"},
+            "example": {"detail": "Task nonexistent-id not found"},
         }
     },
 }
@@ -43,7 +43,7 @@ NOT_FOUND_RESPONSE = {
 
 def validation_response(example):
     return {
-        "description": "Corpo inválido ou campo obrigatório ausente.",
+        "description": "Invalid body or missing required field.",
         "content": {
             "application/json": {
                 "schema": {
@@ -73,8 +73,8 @@ TaskId = Annotated[
     str,
     Path(
         description=(
-            "Identificador string da tarefa, correspondente ao campo _id. "
-            "O formato UUID não é validado."
+            "Task string identifier, corresponding to the _id field. "
+            "The UUID format is not validated."
         ),
         examples=["9e46475a-2ea8-4fdc-a97f-bfd57e9df932"],
     ),
@@ -84,12 +84,12 @@ TaskId = Annotated[
 @router.post(
     "/",
     status_code=status.HTTP_201_CREATED,
-    summary="Criar uma tarefa",
+    summary="Create a task",
     description=(
-        "Cria uma tarefa com `name` obrigatório. `completed` é opcional e assume "
-        "`false`. `_id` é opcional: se omitido, um UUID v4 é gerado; também é "
-        "possível enviar uma string própria em `_id` ou `id`, sem validação do "
-        "formato UUID. Um identificador duplicado pode causar erro do servidor."
+        "Creates a task with a required `name`. `completed` is optional and defaults "
+        "to `false`. `_id` is optional: if omitted, a UUID v4 is generated; you can "
+        "also send your own string in `_id` or `id`, without UUID format validation. "
+        "A duplicate identifier may cause a server error."
     ),
     responses={
         201: TASK_RESPONSE,
@@ -102,7 +102,7 @@ TaskId = Annotated[
             }
         ),
         500: {
-            "description": "Erro do servidor, por exemplo, ao usar um identificador duplicado."
+            "description": "Server error, for example, when using a duplicate identifier."
         },
     },
 )
@@ -111,11 +111,11 @@ async def create_task(
     task: TaskModel = Body(
         ...,
         openapi_examples={
-            "gerar_id": {
-                "summary": "Gerar identificador automaticamente",
-                "value": {"name": "Comprar alimentos"},
+            "generate_id": {
+                "summary": "Generate identifier automatically",
+                "value": {"name": "Buy groceries"},
             },
-            "informar_id": {"summary": "Informar identificador", "value": TASK_EXAMPLE},
+            "provide_id": {"summary": "Provide identifier", "value": TASK_EXAMPLE},
         },
     ),
 ):
@@ -130,20 +130,20 @@ async def create_task(
 
 @router.get(
     "/",
-    summary="Listar tarefas",
+    summary="List tasks",
     description=(
-        "Retorna até 100 tarefas, sem ordem garantida e sem paginação. "
-        "Se não houver tarefas, retorna uma lista vazia."
+        "Returns up to 100 tasks, with no guaranteed order and no pagination. "
+        "If there are no tasks, returns an empty list."
     ),
     responses={
         200: {
-            "description": "Lista de tarefas, que pode estar vazia.",
+            "description": "List of tasks, which may be empty.",
             "content": {
                 "application/json": {
                     "schema": {"type": "array", "items": TASK_SCHEMA},
                     "examples": {
-                        "tarefas": {"summary": "Uma tarefa", "value": [TASK_EXAMPLE]},
-                        "vazia": {"summary": "Nenhuma tarefa", "value": []},
+                        "tasks": {"summary": "One task", "value": [TASK_EXAMPLE]},
+                        "empty": {"summary": "No tasks", "value": []},
                     },
                 }
             },
@@ -159,8 +159,8 @@ async def list_tasks(request: Request):
 
 @router.get(
     "/{id}",
-    summary="Consultar uma tarefa",
-    description="Busca uma tarefa pelo identificador exato informado no caminho.",
+    summary="Get a task",
+    description="Retrieves a task by the exact identifier provided in the path.",
     responses={200: TASK_RESPONSE, 404: NOT_FOUND_RESPONSE},
 )
 async def show_task(id: TaskId, request: Request):
@@ -172,11 +172,11 @@ async def show_task(id: TaskId, request: Request):
 
 @router.put(
     "/{id}",
-    summary="Atualizar uma tarefa",
+    summary="Update a task",
     description=(
-        "Atualiza parcialmente `name` e/ou `completed`. Campos omitidos ou com "
-        "valor `null` são ignorados. Um objeto vazio ou sem alterações retorna "
-        "a tarefa existente; não é possível alterar o identificador por esta rota."
+        "Partially updates `name` and/or `completed`. Omitted fields or fields with "
+        "a `null` value are ignored. An empty object or an update with no changes "
+        "returns the existing task; the identifier cannot be changed through this route."
     ),
     responses={
         200: TASK_RESPONSE,
@@ -197,8 +197,8 @@ async def update_task(
     task: UpdateTaskModel = Body(
         ...,
         openapi_examples={
-            "concluir": {"summary": "Concluir tarefa", "value": {"completed": True}},
-            "sem_alteracoes": {"summary": "Manter tarefa inalterada", "value": {}},
+            "complete": {"summary": "Complete task", "value": {"completed": True}},
+            "no_changes": {"summary": "Keep task unchanged", "value": {}},
         },
     ),
 ):
@@ -226,19 +226,19 @@ async def update_task(
 @router.delete(
     "/{id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Excluir uma tarefa",
+    summary="Delete a task",
     description=(
-        "Exclui permanentemente a tarefa identificada. A resposta pretendida é "
-        "204, sem corpo. **Problema conhecido:** atualmente, após excluir uma "
-        "tarefa existente, a construção da resposta falha e pode resultar em 500. "
-        "Nesse caso a tarefa já foi excluída; consultar antes de tentar novamente."
+        "Permanently deletes the identified task. The intended response is 204, "
+        "with no body. **Known issue:** currently, after deleting an existing task, "
+        "building the response fails and may result in a 500. In that case the task "
+        "has already been deleted; check before trying again."
     ),
     responses={
         204: {
-            "description": "Resposta pretendida para exclusão bem-sucedida, sem corpo."
+            "description": "Intended response for a successful deletion, with no body."
         },
         404: NOT_FOUND_RESPONSE,
-        500: {"description": "Erro conhecido após a exclusão de uma tarefa existente."},
+        500: {"description": "Known error after deleting an existing task."},
     },
 )
 async def delete_task(id: TaskId, request: Request):

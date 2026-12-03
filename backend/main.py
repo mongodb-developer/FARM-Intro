@@ -20,15 +20,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="API de tarefas FARM Intro",
+    title="FARM Intro Task API",
     description=(
-        "API para criar, consultar, atualizar e excluir tarefas. "
-        "A documentação interativa está em /docs e o esquema OpenAPI em /openapi.json."
+        "API for creating, retrieving, updating, and deleting tasks. "
+        "Interactive documentation is available at /docs and the OpenAPI schema at /openapi.json."
     ),
     version="1.0.0",
-    openapi_tags=[
-        {"name": "tasks", "description": "Operações de gerenciamento de tarefas."}
-    ],
+    openapi_tags=[{"name": "tasks", "description": "Task management operations."}],
     lifespan=lifespan,
 )
 

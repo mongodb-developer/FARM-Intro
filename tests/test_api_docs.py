@@ -65,7 +65,7 @@ def test_openapi_documents_every_endpoint(api):
     response = client.get("/openapi.json")
     assert response.status_code == 200
     schema = response.json()
-    assert schema["info"]["title"] == "API de tarefas FARM Intro"
+    assert schema["info"]["title"] == "FARM Intro Task API"
     assert schema["info"]["version"] == "1.0.0"
     assert client.get("/docs").status_code == 200
 
@@ -88,22 +88,22 @@ def test_openapi_documents_every_endpoint(api):
             example = operation["responses"]["404"]["content"]["application/json"][
                 "example"
             ]
-            assert example["detail"] == "Task id-inexistente not found"
+            assert example["detail"] == "Task nonexistent-id not found"
 
     create = paths["/task/"]["post"]
     assert "200" not in create["responses"]
-    assert create["requestBody"]["content"]["application/json"]["examples"]["gerar_id"][
-        "value"
-    ] == {"name": "Comprar alimentos"}
+    assert create["requestBody"]["content"]["application/json"]["examples"][
+        "generate_id"
+    ]["value"] == {"name": "Buy groceries"}
     task_response = create["responses"]["201"]["content"]["application/json"]
     assert set(task_response["schema"]["required"]) == {"_id", "name", "completed"}
     assert "_id" in task_response["example"]
     listing = paths["/task/"]["get"]["responses"]["200"]["content"]["application/json"]
     assert listing["schema"]["type"] == "array"
-    assert listing["examples"]["vazia"]["value"] == []
+    assert listing["examples"]["empty"]["value"] == []
     deletion = paths["/task/{id}"]["delete"]
     assert "content" not in deletion["responses"]["204"]
-    assert "Problema conhecido" in deletion["description"]
+    assert "Known issue" in deletion["description"]
 
     models = schema["components"]["schemas"]
     task = models["TaskModel"]
