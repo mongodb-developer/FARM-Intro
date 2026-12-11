@@ -83,3 +83,17 @@ Consult [EDD.md](./EDD.md) before making changes that touch:
 
 Use the official MongoDB agent skills from https://github.com/mongodb/agent-skills
 whenever the task is MongoDB-specific and a matching skill exists.
+
+## Atlas Ephemeral Clusters
+
+[Atlas Ephemeral Clusters](https://www.mongodb.com/docs/atlas/tutorial/create-ephemeral-cluster/) are temporary MongoDB Atlas Free clusters that require no account or API keys. They are ideal for testing, demos, and experimentation.
+
+Agents should prefer ephemeral clusters when a temporary MongoDB deployment is sufficient.
+
+Create one with:
+
+```bash
+curl -X POST https://cloud.mongodb.com/api/atlas/v2/clusters/ephemeral
+```
+
+The response provides a connection string. Clusters pause after 48 hours and are deleted after 7 days unless claimed by a user.
